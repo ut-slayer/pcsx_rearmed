@@ -500,10 +500,23 @@ static const char *get_home_dir(void)
 #if defined(PANDORA) || !defined(__unix__) || defined(MIYOO)
 	return ".";
 #else
+	static char exe_dir[MAXPATHLEN];
 	static const char *home = NULL;
+	char path[MAXPATHLEN];
 	struct stat st;
+	int len;
 	if (home)
 		return home;
+	// portable mode: a .pcsx dir next to the executable keeps the whole
+	// profile (config, memory cards, states, BIOS...) with the emulator
+	len = plat_get_root_dir(exe_dir, sizeof(exe_dir));
+	if (len > 1 && exe_dir[len - 1] == '/')
+		exe_dir[--len] = 0; // PCSX_DOT_DIR starts with a '/'
+	snprintf(path, sizeof(path), "%s" PCSX_DOT_DIR, exe_dir);
+	if (len > 0 && stat(path, &st) == 0 && S_ISDIR(st.st_mode)) {
+		home = exe_dir;
+		return home;
+	}
 	// for compatibility with older versions, look for .pcsx in the working dir
 	if (stat(PCSX_DOT_DIR + 1, &st) != 0)
 		home = getenv("HOME");
