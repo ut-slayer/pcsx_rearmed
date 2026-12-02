@@ -70,7 +70,13 @@ static const struct in_default_bind in_sdl_defbinds[] = {
   { GP(DPAD_DOWN),      IN_BINDTYPE_PLAYER12, DKEY_DOWN },
   { GP(DPAD_LEFT),      IN_BINDTYPE_PLAYER12, DKEY_LEFT },
   { GP(DPAD_RIGHT),     IN_BINDTYPE_PLAYER12, DKEY_RIGHT },
-  { GP(SOUTH),          IN_BINDTYPE_PLAYER12, DKEY_CROSS },
+  /* the left stick doubles as the d-pad, so pads without one (or users
+   * who prefer the stick) can play digital-only games out of the box */
+  { IN_SDL3_GP_LS_UP,    IN_BINDTYPE_PLAYER12, DKEY_UP },
+  { IN_SDL3_GP_LS_DOWN,  IN_BINDTYPE_PLAYER12, DKEY_DOWN },
+  { IN_SDL3_GP_LS_LEFT,  IN_BINDTYPE_PLAYER12, DKEY_LEFT },
+  { IN_SDL3_GP_LS_RIGHT, IN_BINDTYPE_PLAYER12, DKEY_RIGHT },
+  { GP(SOUTH),         IN_BINDTYPE_PLAYER12, DKEY_CROSS },
   { GP(EAST),           IN_BINDTYPE_PLAYER12, DKEY_CIRCLE },
   { GP(WEST),           IN_BINDTYPE_PLAYER12, DKEY_SQUARE },
   { GP(NORTH),          IN_BINDTYPE_PLAYER12, DKEY_TRIANGLE },
