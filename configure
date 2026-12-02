@@ -62,6 +62,8 @@ gnu_linker="yes"
 dynarec=""
 multithreading="yes"
 need_sdl="no"
+want_sdl3=""
+use_sdl3="no"
 need_xlib="no"
 need_libpicofe="yes"
 need_warm="no"
@@ -95,6 +97,7 @@ case "${OSTYPE}" in
 esac
 AS="${AS-${CROSS_COMPILE}as}"
 AR="${AS-${CROSS_COMPILE}ar}"
+PKG_CONFIG="${PKG_CONFIG-pkg-config}"
 MAIN_LDLIBS="$LDLIBS -ldl -lm -lpthread"
 config_mak="config.mak"
 
@@ -185,6 +188,10 @@ for opt do
   ;;
   --disable-dynarec) dynarec="no"
   ;;
+  --enable-sdl3) want_sdl3="yes"
+  ;;
+  --disable-sdl3) want_sdl3="no"
+  ;;
   *) echo "ERROR: unknown option $opt"; show_help="yes"
   ;;
   esac
@@ -207,8 +214,11 @@ if [ "$show_help" = "yes" ]; then
   echo "  --disable-dynamic        enable/disable dynamic loading obj. eg.plugins [guessed]"
   echo "  --dynarec=NAME           select dynamic recompiler [guessed]"
   echo "                           available: $dynarec_list"
+  echo "  --enable-sdl3"
+  echo "  --disable-sdl3           use SDL3 instead of SDL 1.2 (generic platform)"
+  echo "                           [SDL 1.2 if sdl-config is found, else SDL3]"
   echo "influential environment variables:"
-  echo "  CROSS_COMPILE CC CXX AS AR CFLAGS ASFLAGS LDFLAGS LDLIBS"
+  echo "  CROSS_COMPILE CC CXX AS AR CFLAGS ASFLAGS LDFLAGS LDLIBS PKG_CONFIG"
   exit 1
 fi
 
@@ -436,6 +446,15 @@ EOF
   compile_binary "$@"
 }
 
+check_sdl3()
+{
+  cat > $TMPC <<EOF
+  #include <SDL3/SDL.h>
+  int main(int argc, char *argv[]) { return SDL_Init(0) ? 0 : 1; }
+EOF
+  compile_binary "$@"
+}
+
 check_xlib_headers()
 {
   cat > $TMPC <<EOF
@@ -460,6 +479,17 @@ check_zlib || fail "please install zlib (libz-dev)"
 
 MAIN_LDLIBS="-lpng $MAIN_LDLIBS"
 check_libpng || fail "please install libpng (libpng-dev)"
+
+# SDL3 backend: when asked for, or when there is no SDL 1.2
+if [ "$platform" = "generic" -a "$want_sdl3" != "no" ]; then
+  if [ "$want_sdl3" = "yes" ] || ! which ${SDL_CONFIG} > /dev/null 2>&1; then
+    if ${PKG_CONFIG} --exists sdl3 2> /dev/null; then
+      use_sdl3="yes"
+    elif [ "$want_sdl3" = "yes" ]; then
+      fail "SDL3 requested, but '${PKG_CONFIG} --exists sdl3' failed"
+    fi
+  fi
+fi
 
 # find what audio support we can compile
 if [ "x$sound_drivers" = "x" ]; then
@@ -490,7 +520,11 @@ else
   fi
 fi
 
-if [ "$need_sdl" = "yes" ]; then
+if [ "$use_sdl3" = "yes" ]; then
+  CFLAGS="$CFLAGS `${PKG_CONFIG} --cflags sdl3`"
+  MAIN_LDLIBS="`${PKG_CONFIG} --libs sdl3` $MAIN_LDLIBS"
+  check_sdl3 || fail "please install SDL3 (libsdl3-dev)"
+elif [ "$need_sdl" = "yes" ]; then
   which ${SDL_CONFIG} > /dev/null || \
     fail "sdl-config is missing; please install libsdl (libsdl1.2-dev)"
   CFLAGS="$CFLAGS `${SDL_CONFIG} --cflags`"
@@ -537,7 +571,10 @@ int main(void) {
   return (int)eglGetDisplay( (EGLNativeDisplayType)0 );
 }
 EOF
-if compile_binary $CFLAGS_GLES -lEGL -lGLES_CM $LDLIBS_GLES; then
+if [ "$use_sdl3" = "yes" ]; then
+  # the SDL3 backend presents through SDL_Renderer, no raw EGL/GLES
+  have_gles="no"
+elif compile_binary $CFLAGS_GLES -lEGL -lGLES_CM $LDLIBS_GLES; then
   have_gles="yes"
   LDLIBS_GLES="-lEGL -lGLES_CM $LDLIBS_GLES"
 elif compile_binary $CFLAGS_GLES -lEGL -lGLESv1_CM $LDLIBS_GLES; then
@@ -626,6 +663,7 @@ else
   echo "tslib does NOT support staticly linked build"
 fi
 if [ "$platform" = "generic" ]; then
+  echo "SDL3                $use_sdl3"
   echo "OpenGL ES output    $have_gles"
 fi
 echo "multithreading      $multithreading"
@@ -662,6 +700,9 @@ if [ "$have_tslib" = "yes" -a "$have_dynamic" = "yes" ]; then
 fi
 if [ "$have_evdev" = "yes" ]; then
   echo "HAVE_EVDEV = 1" >> $config_mak
+fi
+if [ "$use_sdl3" = "yes" ]; then
+  echo "USE_SDL3 = 1" >> $config_mak
 fi
 if [ "$have_gles" = "yes" ]; then
   echo "HAVE_GLES = 1" >> $config_mak

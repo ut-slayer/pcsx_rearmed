@@ -378,6 +378,15 @@ endif
 endif
 
 ifeq "$(PLATFORM)" "generic"
+ifeq "$(USE_SDL3)" "1"
+OBJS += frontend/libpicofe/in_sdl3.o
+OBJS += frontend/libpicofe/plat_sdl3.o
+OBJS += frontend/libpicofe/plat_dummy.o
+OBJS += frontend/plat_sdl3.o
+$(OBJDIR)/frontend/menu.o: CFLAGS += -DSDL_OVERLAY_2X -DMENU_SHOW_VARSCALER=1
+$(OBJDIR)/frontend/menu.o $(OBJDIR)/frontend/plat_sdl3.o: \
+	CFLAGS += -DMENU_DEFAULT_FULLSCREEN=1 -DMENU_SHOW_VIBRATION=1
+else
 OBJS += frontend/libpicofe/in_sdl.o
 #OBJS += frontend/libpicofe/plat_sdl.o
 OBJS += frontend/libpicofe/plat_dummy.o
@@ -396,6 +405,7 @@ $(OBJDIR)/frontend/libpicofe/gl_platform.o: CFLAGS += -DHAVE_GLES $(CFLAGS_GLES)
 $(OBJDIR)/frontend/libpicofe/gl.o: CFLAGS += -DHAVE_GLES $(CFLAGS_GLES)
 $(OBJDIR)/frontend/plat_sdl.o: CFLAGS += -DHAVE_GLES $(CFLAGS_GLES)
 endif
+endif # USE_SDL3
 USE_PLUGIN_LIB = 1
 USE_FRONTEND = 1
 endif
@@ -510,6 +520,7 @@ $(OBJDIR)/frontend/main.o $(OBJDIR)/libpcsxcore/misc.o: CFLAGS += -DBUILTIN_GPU=
 
 $(OBJDIR)/frontend/menu.o $(OBJDIR)/frontend/main.o: include/revision.h
 $(OBJDIR)/frontend/plat_sdl.o $(OBJDIR)/frontend/libretro.o: include/revision.h
+$(OBJDIR)/frontend/plat_sdl3.o: include/revision.h
 $(OBJDIR)/libpcsxcore/misc.o: include/revision.h
 
 CFLAGS += $(CFLAGS_LAST)
