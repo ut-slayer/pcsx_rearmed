@@ -1,11 +1,36 @@
-> **Fork note (`sdl3` branch):** this is a work-in-progress fork of
-> [notaz/pcsx_rearmed](https://github.com/notaz/pcsx_rearmed). The goal is to port
-> the standalone frontend from SDL 1.2 to **SDL3** (video, input/gamepads and
-> audio), for Linux handhelds running Wayland (AurealNix). The emulation core
-> is untouched. The frontend library is ported in
-> [ut-slayer/libpicofe](https://github.com/ut-slayer/libpicofe) (`sdl3` branch).
-> All credit for PCSX-ReARMed goes to its authors; for the official project use
-> upstream.
+> **About this fork (`sdl3` branch)**
+>
+> This is a fork of [notaz/pcsx_rearmed](https://github.com/notaz/pcsx_rearmed)
+> whose only purpose is to port the **standalone frontend to SDL3**. The
+> emulation core, the dynarec and the GPU/SPU plugins are untouched. All credit
+> for PCSX-ReARMed goes to its authors; for the official project, use upstream.
+>
+> What the SDL3 frontend covers:
+> - video through `SDL_Renderer` (streaming RGB565 texture; runs on GLES2,
+>   Wayland and KMSDRM), fullscreen toggle;
+> - input through `SDL_Gamepad` with hotplug, rumble, and standard mappings
+>   (`SDL_GAMECONTROLLERCONFIG_FILE` is honoured); Guide or Select+Start opens
+>   the menu; the left stick also drives the d-pad by default;
+> - audio through `SDL_AudioStream`;
+> - portable mode: if a `.pcsx` directory sits next to the executable, the whole
+>   profile (config, memory cards, save states, BIOS) is kept there.
+>
+> The SDL 1.2 frontend is still there and builds as before. The frontend library
+> side of the port lives in [ut-slayer/libpicofe](https://github.com/ut-slayer/libpicofe)
+> (`sdl3` branch), already referenced by `.gitmodules`.
+>
+> Build (Linux):
+>
+> ```
+> git clone --recursive -b sdl3 https://github.com/ut-slayer/pcsx_rearmed
+> cd pcsx_rearmed
+> ./configure --enable-sdl3 --sound-drivers=sdl
+> make
+> ```
+>
+> Status: working. Tested on two aarch64 Linux handhelds (Cortex-A55,
+> Mali GPUs, Wayland) and on x86-64 desktop Linux. Issues found in this
+> fork should be reported here, not upstream.
 
 PCSX-ReARMed - yet another PCSX fork
 ====================================
