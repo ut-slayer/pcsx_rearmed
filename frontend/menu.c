@@ -137,7 +137,9 @@ static int bios_sel, gpu_plugsel, spu_plugsel;
 #define MENU_SHOW_VOUTMODE 1
 #define MENU_SHOW_SCALER2 0
 #define MENU_SHOW_NUBS_BTNS 0
+#ifndef MENU_SHOW_VIBRATION
 #define MENU_SHOW_VIBRATION 0
+#endif
 #define MENU_SHOW_DEADZONE 0
 #define MENU_SHOW_MINIMIZE 0
 #define MENU_SHOW_FULLSCREEN 1
@@ -148,6 +150,13 @@ static int bios_sel, gpu_plugsel, spu_plugsel;
 #endif
 #ifndef MENU_SHOW_VARSCALER_C
 #define MENU_SHOW_VARSCALER_C 0
+#endif
+#ifndef MENU_DEFAULT_FULLSCREEN
+#ifdef MIYOO
+#define MENU_DEFAULT_FULLSCREEN 1
+#else
+#define MENU_DEFAULT_FULLSCREEN 0
+#endif
 #endif
 
 static int min(int x, int y) { return x < y ? x : y; }
@@ -362,11 +371,7 @@ static void menu_set_defconfig(void)
 	soft_filter = 0;
 	scanlines = 0;
 	scanline_level = 20;
-#ifdef MIYOO
-	plat_target.vout_fullscreen = 1;
-#else
-	plat_target.vout_fullscreen = 0;
-#endif
+	plat_target.vout_fullscreen = MENU_DEFAULT_FULLSCREEN;
 	psx_clock = DEFAULT_PSX_CLOCK;
 
 	region = 0;
