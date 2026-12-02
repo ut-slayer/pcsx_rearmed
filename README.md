@@ -1,3 +1,12 @@
+> **Fork note (`sdl3` branch):** this is a work-in-progress fork of
+> [notaz/pcsx_rearmed](https://github.com/notaz/pcsx_rearmed). The goal is to port
+> the standalone frontend from SDL 1.2 to **SDL3** (video, input/gamepads and
+> audio), for Linux handhelds running Wayland (AurealNix). The emulation core
+> is untouched. The frontend library is ported in
+> [ut-slayer/libpicofe](https://github.com/ut-slayer/libpicofe) (`sdl3` branch).
+> All credit for PCSX-ReARMed goes to its authors; for the official project use
+> upstream.
+
 PCSX-ReARMed - yet another PCSX fork
 ====================================
 
