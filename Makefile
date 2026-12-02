@@ -251,7 +251,11 @@ LDLIBS += -lasound
 endif
 ifneq ($(findstring sdl,$(SOUND_DRIVERS)),)
 $(OBJDIR)/plugins/dfsound/out.o: CFLAGS += -DHAVE_SDL
+ifeq "$(USE_SDL3)" "1"
+OBJS += plugins/dfsound/sdl3.o
+else
 OBJS += plugins/dfsound/sdl.o
+endif
 endif
 ifneq ($(findstring pulseaudio,$(SOUND_DRIVERS)),)
 $(OBJDIR)/plugins/dfsound/out.o: CFLAGS += -DHAVE_PULSE
