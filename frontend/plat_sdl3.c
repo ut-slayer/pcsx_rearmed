@@ -280,6 +280,10 @@ void plat_init(void)
 {
   int ret;
 
+  // names the window class and the audio stream (e.g. in PipeWire),
+  // which would otherwise show up as "SDL Application"
+  SDL_SetAppMetadata("PCSX-ReARMed", REV, "pcsx_rearmed");
+
   if (g_novideo) {
     g_menuscreen_w = 640;
     g_menuscreen_h = 480;
